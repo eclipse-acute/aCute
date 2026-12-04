@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2017 Red Hat Inc. and others.
+ * Copyright (c) 2017, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -27,6 +27,7 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.Path;
 import org.eclipse.swtbot.eclipse.finder.SWTWorkbenchBot;
 import org.eclipse.swtbot.swt.finder.waits.Conditions;
+import org.eclipse.swtbot.swt.finder.waits.DefaultCondition;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotShell;
 import org.eclipse.ui.IWorkingSet;
 
@@ -46,13 +47,17 @@ public class AbstractNewWizardTest extends AbstractDotnetTest {
 		bot.tree().expandNode(".NET Core").select(".NET Core Project");
 		bot.button("Next >").click();
 
-		while (!bot.list(0).itemAt(0).equals("No available templates") && !bot.list(0).isEnabled()) {
-			try {
-				Thread.sleep(500);
-			} catch (InterruptedException e) {
-				e.printStackTrace();
+		bot.waitUntil(new DefaultCondition() {
+			@Override
+			public boolean test() {
+				return bot.list(0).itemAt(0).equals("No available templates") || bot.list(0).isEnabled();
 			}
-		}
+
+			@Override
+			public String getFailureMessage() {
+				return "Templates were not loaded";
+			}
+		}, 60000);
 		return shell;
 	}
 
