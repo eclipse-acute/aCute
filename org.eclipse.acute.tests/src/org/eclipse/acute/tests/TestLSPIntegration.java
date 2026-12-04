@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2017, 2025 Red Hat Inc. and others.
+ * Copyright (c) 2017, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -12,21 +12,17 @@
  *******************************************************************************/
 package org.eclipse.acute.tests;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
+import org.eclipse.core.runtime.CoreException;
 import org.eclipse.jface.text.AbstractDocument;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.contentassist.ContentAssistEvent;
@@ -57,7 +53,7 @@ public class TestLSPIntegration extends AbstractAcuteTest {
 		IFile csharpSourceFile = project.getFile("Program.cs");
 		IEditorPart editor = IDE.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), csharpSourceFile);
 		SourceViewer viewer = (SourceViewer)getTextViewer(editor);
-		workaroundOmniSharpIssue1088(viewer.getDocument());
+		waitForLanguageServer(viewer.getDocument());
 		int offset = viewer.getDocument().get().indexOf("WriteLine") + 6;
 		viewer.setSelectedRange(offset, 0);
 		AtomicReference<ICompletionProposal> topProposal = new AtomicReference<>();
@@ -74,33 +70,30 @@ public class TestLSPIntegration extends AbstractAcuteTest {
 				// nothing
 			}
 		});
-		viewer.doOperation(SourceViewer.CONTENTASSIST_PROPOSALS);
-		assertTrue(DisplayHelper.waitForCondition(viewer.getTextWidget().getDisplay(), 5000, () -> {
-			ICompletionProposal proposal = topProposal.get();
-			return proposal != null && proposal.getDisplayString().contains("WriteLine");
-		}));
+		// The server may still be loading the project, so ask again until it answers
+		long deadline = System.currentTimeMillis() + 30000;
+		boolean found = false;
+		while (!found && System.currentTimeMillis() < deadline) {
+			viewer.doOperation(SourceViewer.CONTENTASSIST_PROPOSALS);
+			found = DisplayHelper.waitForCondition(viewer.getTextWidget().getDisplay(), 2000, () -> {
+				ICompletionProposal proposal = topProposal.get();
+				return proposal != null && proposal.getDisplayString().contains("WriteLine");
+			});
+		}
+		assertTrue(found, "No WriteLine completion proposal");
 	}
 
-	private void workaroundOmniSharpIssue1088(IDocument document) throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
-		// Wait for document to be connected
+	private static void waitForLanguageServer(IDocument document) throws ReflectiveOperationException {
 		Method getDocumentListenersMethod = AbstractDocument.class.getDeclaredMethod("getDocumentListeners");
 		getDocumentListenersMethod.setAccessible(true);
-		DisplayHelper.waitForCondition(Display.getDefault(), 5000, () -> {
+		assertTrue(DisplayHelper.waitForCondition(Display.getDefault(), 30000, () -> {
 			try {
 				return ((Collection<?>) getDocumentListenersMethod.invoke(document)).stream()
 						.anyMatch(o -> o.getClass().getName().contains("lsp4e"));
-			} catch (IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
-				e.printStackTrace();
+			} catch (ReflectiveOperationException e) {
 				return false;
 			}
-		});
-		assertNotEquals(Collections.emptyList(), getDocumentListenersMethod.invoke(document),
-				"LS Document listener was not setup after 5s");
-		// workaround https://github.com/OmniSharp/omnisharp-roslyn/issues/1445
-		DisplayHelper.sleep(5000);
-		// force fake modification for OmniSharp to wake up
-		document.set(document.get().replace("Hello", "Kikoo"));
-		DisplayHelper.sleep(500);
+		}), "LS document listener was not set up");
 	}
 
 	@Test
@@ -109,20 +102,19 @@ public class TestLSPIntegration extends AbstractAcuteTest {
 		IFile csharpSourceFile = project.getFile("Program.cs");
 		IEditorPart editor = IDE.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), csharpSourceFile);
 		SourceViewer viewer = (SourceViewer)getTextViewer(editor);
-		workaroundOmniSharpIssue1088(viewer.getDocument());
-		DisplayHelper.waitForCondition(Display.getDefault(), 5000, () -> {
+		waitForLanguageServer(viewer.getDocument());
+		boolean found = DisplayHelper.waitForCondition(Display.getDefault(), 30000, () -> {
 			try {
-				return csharpSourceFile.findMarkers(IMarker.PROBLEM, true, IResource.DEPTH_ZERO).length > 0;
-			} catch (Exception e) {
-				return false;
+				for (IMarker marker : csharpSourceFile.findMarkers(IMarker.PROBLEM, true, IResource.DEPTH_ZERO)) {
+					if (marker.getType().contains("lsp4e") && marker.getAttribute(IMarker.LINE_NUMBER, -1) == 12) {
+						return true;
+					}
+				}
+			} catch (CoreException e) {
+				// marker went away, check again
 			}
+			return false;
 		});
-		DisplayHelper.sleep(500); // time to fill marker details
-		boolean found = false;
-		IMarker[] markers = csharpSourceFile.findMarkers(IMarker.PROBLEM, true, IResource.DEPTH_ZERO);
-		for (IMarker marker : markers) {
-			found |= (marker.getType().contains("lsp4e") && marker.getAttribute(IMarker.LINE_NUMBER, -1) == 12); 
-		}
 		assertTrue(found, "Marker not found");
 	}
 }
