@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2017 Red Hat Inc. and others.
+ * Copyright (c) 2017, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -13,8 +13,8 @@
 package org.eclipse.acute.SWTBotTests.dotnetexport;
 
 import static org.eclipse.swtbot.swt.finder.matchers.WidgetMatcherFactory.withRegex;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import org.eclipse.swtbot.eclipse.finder.waits.Conditions;
 import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotView;
@@ -23,7 +23,7 @@ import org.eclipse.swtbot.swt.finder.exceptions.WidgetNotFoundException;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotButton;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTree;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTreeItem;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class TestValidSelectionExport extends AbstractExportWizardTest{
 
@@ -31,7 +31,7 @@ public class TestValidSelectionExport extends AbstractExportWizardTest{
 	 public void testValidSelectionExport() {
 		openExportWizard();
 		SWTBotButton finishButton = bot.button("Finish");
-		assertTrue("Should be able to Finish an export with a valid Project selected.", finishButton.isEnabled());
+		assertTrue(finishButton.isEnabled(), "Should be able to Finish an export with a valid Project selected.");
 		finishButton.click();
 
 		// The console label carries a termination timestamp and pid after the name,

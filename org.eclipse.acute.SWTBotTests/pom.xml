@@ -34,6 +34,7 @@
 				<configuration>
 					<useUIThread>false</useUIThread>
 					<useUIHarness>true</useUIHarness>
+					<providerHint>junit6</providerHint>
 				</configuration>
 			</plugin>
 		</plugins>

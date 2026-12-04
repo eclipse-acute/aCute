@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2017 Red Hat Inc. and others.
+ * Copyright (c) 2017, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -13,7 +13,7 @@
 
 package org.eclipse.acute.SWTBotTests.dotnetrun;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -24,13 +24,16 @@ import java.io.IOException;
 import org.eclipse.acute.SWTBotTests.AbstractDotnetTest;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.swtbot.swt.finder.waits.DefaultCondition;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class TestConfiguration extends AbstractDotnetTest {
 	private String name = "Test_config1";
 	private String location = "test location";
 	private String arguments = "test Arg";
 
+	@BeforeEach
 	@Override
 	public void setup() throws CoreException {
 		super.setup();
@@ -81,13 +84,13 @@ public class TestConfiguration extends AbstractDotnetTest {
 				}
 				line = br.readLine();
 			}
-			assertTrue("Launch file does not include all .NET Core variables",
-					isArgsPresent && isBuildBoolPresent && isLocPresent);
+			assertTrue(isArgsPresent && isBuildBoolPresent && isLocPresent, "Launch file does not include all .NET Core variables");
 		}
 
 		bot.button("Close").click();
 	}
 
+	@AfterEach
 	@Override
 	public void tearDown() throws CoreException {
 		bot.menu("Run").menu("Run Configurations...").click();

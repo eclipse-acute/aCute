@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2017 Red Hat Inc. and others.
+ * Copyright (c) 2017, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -13,10 +13,10 @@
 
 package org.eclipse.acute.SWTBotTests.dotnetnew;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.runtime.CoreException;
@@ -28,7 +28,7 @@ import org.eclipse.swtbot.swt.finder.widgets.SWTBotText;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotToggleButton;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTree;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTreeItem;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class TestWizardUI extends AbstractNewWizardTest {
 
@@ -40,10 +40,8 @@ public class TestWizardUI extends AbstractNewWizardTest {
 		item.select();
 
 		openWizard();
-		assertEquals("Selected container was not used for pre-set project name",
-				project.getName(), bot.textWithLabel("Project name").getText());
-		assertEquals("Selected container was not used for pre-set project location",
-				project.getLocation().toString(), bot.textWithLabel("Location").getText());
+		assertEquals(project.getName(), bot.textWithLabel("Project name").getText(), "Selected container was not used for pre-set project name");
+		assertEquals(project.getLocation().toString(), bot.textWithLabel("Location").getText(), "Selected container was not used for pre-set project location");
 		bot.button("Cancel").click();
 
 	}
@@ -54,14 +52,14 @@ public class TestWizardUI extends AbstractNewWizardTest {
 		SWTBotText nameText = bot.textWithLabel("Project name");
 		SWTBotToggleButton linkButton = bot.toggleButton(0);
 		linkButton.click();
-		assertTrue("Name field did not enable after unlinking",nameText.isEnabled());
+		assertTrue(nameText.isEnabled(), "Name field did not enable after unlinking");
 
 		nameText.setText("DifferentProjectName");
 		bot.textWithLabel("Location").setText("/new/directory/with/expectedProjectName");
 		linkButton.click();
 
-		assertFalse("Name field did not disable after linking",nameText.isEnabled());
-		assertEquals("Name field did not update content after linking", "expectedProjectName", nameText.getText());
+		assertFalse(nameText.isEnabled(), "Name field did not disable after linking");
+		assertEquals("expectedProjectName", nameText.getText(), "Name field did not update content after linking");
 
 		bot.button("Cancel").click();
 	}
@@ -76,7 +74,7 @@ public class TestWizardUI extends AbstractNewWizardTest {
 		openWizard();
 		String secondPresetName = bot.textWithLabel("Project name").getText();
 
-		assertNotEquals("Pre-set project name is not unique from currently created project", firstPresetName, secondPresetName);
+		assertNotEquals(firstPresetName, secondPresetName, "Pre-set project name is not unique from currently created project");
 
 		bot.button("Cancel").click();
 		newProject.delete(true, true, new NullProgressMonitor());

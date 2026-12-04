@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2017 Red Hat Inc. and others.
+ * Copyright (c) 2017, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -13,18 +13,21 @@
 
 package org.eclipse.acute.SWTBotTests.dotnettest;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.acute.SWTBotTests.AbstractDotnetTest;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.swtbot.swt.finder.waits.Conditions;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class TestConfiguration extends AbstractDotnetTest {
 	private String name = "Test_config1";
 
+	@BeforeEach
 	@Override
 	public void setup() throws CoreException {
 		super.buildEmptyProject();
@@ -61,13 +64,14 @@ public class TestConfiguration extends AbstractDotnetTest {
 
 		bot.button("\uD83D\uDD0ESearch", 1).click();
 		bot.waitUntil(Conditions.shellIsActive("Method Selection from \"" + className + "\""));
-		assertTrue("No methods found for selected class", bot.button("OK").isEnabled());
+		assertTrue(bot.button("OK").isEnabled(), "No methods found for selected class");
 		bot.button("OK").click();
 
 		bot.button("Apply").click();
 		bot.button("Close").click();
 	}
 
+	@AfterEach
 	@Override
 	public void tearDown() throws CoreException {
 		bot.menu("Run").menu("Run Configurations...").click();
