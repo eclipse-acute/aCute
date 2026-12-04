@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2017 Red Hat Inc. and others.
+ * Copyright (c) 2017, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -13,7 +13,7 @@
 
 package org.eclipse.acute.SWTBotTests.dotnetnew;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.resources.IProject;
@@ -23,13 +23,13 @@ import org.eclipse.swtbot.swt.finder.widgets.SWTBotShell;
 import org.eclipse.ui.IWorkingSet;
 import org.eclipse.ui.IWorkingSetManager;
 import org.eclipse.ui.PlatformUI;
-import org.junit.After;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 
 public class TestProjectCreation extends AbstractNewWizardTest {
 	private IProject newProject;
 	
-	@After
+	@AfterEach
 	@Override
 	public void tearDown() throws CoreException {
 		if (newProject != null) {
@@ -52,8 +52,7 @@ public class TestProjectCreation extends AbstractNewWizardTest {
 		
 		SWTBotShell shell = openWizard();
 		bot.text(0).setText(folder.getLocation().toString());
-		assertTrue("Updating directory did not set Project name",
-				bot.text(1).getText().equals(folder.getLocation().lastSegment()));
+		assertTrue(bot.text(1).getText().equals(folder.getLocation().lastSegment()), "Updating directory did not set Project name");
 		newProject = checkProjectCreate(shell, null);
 	}
 	

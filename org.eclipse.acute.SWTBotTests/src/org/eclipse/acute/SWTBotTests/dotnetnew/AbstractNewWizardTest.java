@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2017 Red Hat Inc. and others.
+ * Copyright (c) 2017, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -13,8 +13,8 @@
 
 package org.eclipse.acute.SWTBotTests.dotnetnew;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Arrays;
 
@@ -29,9 +29,11 @@ import org.eclipse.swtbot.eclipse.finder.SWTWorkbenchBot;
 import org.eclipse.swtbot.swt.finder.waits.Conditions;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotShell;
 import org.eclipse.ui.IWorkingSet;
+import org.junit.jupiter.api.BeforeEach;
 
 public class AbstractNewWizardTest extends AbstractDotnetTest {
 
+	@BeforeEach
 	@Override
 	public void setup() throws CoreException {
 		buildEmptyProject();
@@ -77,7 +79,7 @@ public class AbstractNewWizardTest extends AbstractDotnetTest {
 		bot.waitUntil(Conditions.shellCloses(shell), 60000);// delay to build project
 
 		IProject createdProject = root.getProject(projectName);
-		assertTrue("No .project file", createdProject.getFile(".project") != null);
+		assertTrue(createdProject.getFile(".project") != null, "No .project file");
 
 		try {
 			// Newer versions (>=2) of `dotnet new` require a template to generate extra
@@ -86,7 +88,7 @@ public class AbstractNewWizardTest extends AbstractDotnetTest {
 			// Older versions (<1.1) did not have the dotnet run function
 			if ((isTemplateSelected && !dotnetVersion.isEmpty() && dotnetVersion.matches("2\\..*"))
 					|| dotnetVersion.matches("^1\\.1.*")) {
-				assertTrue("No files created with wizard", createdProject.members().length > beforeFileCount + 1);
+				assertTrue(createdProject.members().length > beforeFileCount + 1, "No files created with wizard");
 			}
 		} catch (CoreException e) {
 			fail("Unable to get project folder content");
@@ -94,8 +96,7 @@ public class AbstractNewWizardTest extends AbstractDotnetTest {
 
 		if (workingSets != null) {
 			for (IWorkingSet iWorkingSet : workingSets) {
-				assertTrue("Project not part of Working Set " + iWorkingSet.getName(),
-						Arrays.asList(iWorkingSet.getElements()).contains(createdProject));
+				assertTrue(Arrays.asList(iWorkingSet.getElements()).contains(createdProject), "Project not part of Working Set " + iWorkingSet.getName());
 			}
 		}
 

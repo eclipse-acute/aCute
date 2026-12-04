@@ -51,6 +51,7 @@
 					<profileName>SDKProfile</profileName>
 					<useUIThread>true</useUIThread>
 					<useUIHarness>true</useUIHarness>
+					<providerHint>junit6</providerHint>
 				</configuration>
 			</plugin>
 		</plugins>

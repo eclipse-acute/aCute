@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2017 Red Hat Inc. and others.
+ * Copyright (c) 2017, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -12,7 +12,7 @@
  *******************************************************************************/
 package org.eclipse.acute.SWTBotTests;
 
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -25,9 +25,9 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.swtbot.eclipse.finder.SWTWorkbenchBot;
 import org.eclipse.swtbot.swt.finder.exceptions.WidgetNotFoundException;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.BeforeClass;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 
 public class AbstractDotnetTest {
 	protected static SWTWorkbenchBot bot;
@@ -36,7 +36,7 @@ public class AbstractDotnetTest {
 	protected IFile csprojFile;
 	protected static final String dotnetVersion = getDotNetVersion();
 
-	@BeforeClass
+	@BeforeAll
 	public static void beforeClass() {
 		bot = new SWTWorkbenchBot();
 		try {
@@ -47,12 +47,12 @@ public class AbstractDotnetTest {
 		bot.perspectiveByLabel("Debug").activate();
 	}
 
-	@Before
+	@BeforeEach
 	public void setup() throws CoreException {
 		buildDotnetProject();
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws CoreException {
 		if (this.project.exists()) {
 			this.project.delete(true, new NullProgressMonitor());

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2017 Red Hat Inc. and others.
+ * Copyright (c) 2017, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -12,7 +12,7 @@
  *******************************************************************************/
 package org.eclipse.acute.SWTBotTests.dotnetexport;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -22,11 +22,14 @@ import org.eclipse.core.resources.IFile;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotText;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class TestUpdatingDefault extends AbstractExportWizardTest {
 	private IFile projectCSFile;
 	
+	@BeforeEach
 	@Override
 	public void setup() throws CoreException {
 		buildEmptyProject();
@@ -49,11 +52,12 @@ public class TestUpdatingDefault extends AbstractExportWizardTest {
 
 		SWTBotText exportLocation = bot.textWithLabel("Location:", 2);
 		
-		assertTrue("Export location: " + exportLocation.getText() + 
-				" does not match: .*" + expectedExportSubDirectory + " after field changes.",
-				exportLocation.getText().matches(".*"+expectedExportSubDirectory));
+		assertTrue(exportLocation.getText().matches(".*"+expectedExportSubDirectory),
+				"Export location: " + exportLocation.getText() + " does not match: .*" + expectedExportSubDirectory
+						+ " after field changes.");
 	}
 	
+	@AfterEach
 	@Override
 	public void tearDown() throws CoreException {
 		bot.button("Cancel").click();

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2017 Red Hat Inc. and others.
+ * Copyright (c) 2017, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0 which is available at
@@ -13,7 +13,7 @@
 
 package org.eclipse.acute.SWTBotTests.dotnettest;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -27,13 +27,15 @@ import org.eclipse.swtbot.swt.finder.SWTBot;
 import org.eclipse.swtbot.swt.finder.waits.ICondition;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTree;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTreeItem;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class TestRun extends AbstractDotnetTest {
 
 	/** Debug view label of the finished process, e.g. "<terminated, exit value: 0> dotnet test". */
 	private static final Pattern TERMINATED = Pattern.compile("<terminated, exit value: (\\d+)>\\s*dotnet test");
 
+	@BeforeEach
 	@Override
 	public void setup() throws CoreException {
 		super.buildEmptyProject();
@@ -44,13 +46,13 @@ public class TestRun extends AbstractDotnetTest {
 	@Test
 	public void testDotnetRunSuccessful() throws CoreException {
 		int exitCode = runTest("ProjectTestsPass.cs");
-		assertTrue("Test's exit code was incorrect; expected: 0, actual: " + exitCode, exitCode == 0);
+		assertTrue(exitCode == 0, "Test's exit code was incorrect; expected: 0, actual: " + exitCode);
 	}
 
 	@Test
 	public void testDotnetRunFailure() throws CoreException {
 		int exitCode = runTest("ProjectTestsFail.cs");
-		assertTrue("Test's exit code was incorrect; expected: 1, actual: " + exitCode, exitCode == 1);
+		assertTrue(exitCode == 1, "Test's exit code was incorrect; expected: 1, actual: " + exitCode);
 	}
 
 	private int runTest(String csharpSourceFileName) throws CoreException {
