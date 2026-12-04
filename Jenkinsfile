@@ -10,7 +10,7 @@ spec:
   containers:
   - name: environment
     image: akurtakov/eclipse-acute-build-test-env:test
-    imagePullPolicy: "Always"
+    imagePullPolicy: "IfNotPresent"
     tty: true
     command: [ "cat" ]
     resources:
