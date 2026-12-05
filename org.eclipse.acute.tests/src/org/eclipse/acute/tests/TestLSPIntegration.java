@@ -103,18 +103,30 @@ public class TestLSPIntegration extends AbstractAcuteTest {
 		IEditorPart editor = IDE.openEditor(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage(), csharpSourceFile);
 		SourceViewer viewer = (SourceViewer)getTextViewer(editor);
 		waitForLanguageServer(viewer.getDocument());
-		boolean found = DisplayHelper.waitForCondition(Display.getDefault(), 30000, () -> {
-			try {
-				for (IMarker marker : csharpSourceFile.findMarkers(IMarker.PROBLEM, true, IResource.DEPTH_ZERO)) {
-					if (marker.getType().contains("lsp4e") && marker.getAttribute(IMarker.LINE_NUMBER, -1) == 12) {
-						return true;
-					}
-				}
-			} catch (CoreException e) {
-				// marker went away, check again
+		// LSP4E only pulls document diagnostics on changes, and its first pull can come before the server
+		// registered its diagnostics support, so make a harmless edit until the marker shows up
+		IDocument document = viewer.getDocument();
+		long deadline = System.currentTimeMillis() + 30000;
+		boolean found = false;
+		while (!found && System.currentTimeMillis() < deadline) {
+			found = DisplayHelper.waitForCondition(Display.getDefault(), 3000, () -> hasErrorMarkerOnLine12(csharpSourceFile));
+			if (!found) {
+				document.replace(document.getLength(), 0, " ");
 			}
-			return false;
-		});
+		}
 		assertTrue(found, "Marker not found");
+	}
+
+	private static boolean hasErrorMarkerOnLine12(IFile file) {
+		try {
+			for (IMarker marker : file.findMarkers(IMarker.PROBLEM, true, IResource.DEPTH_ZERO)) {
+				if (marker.getType().contains("lsp4e") && marker.getAttribute(IMarker.LINE_NUMBER, -1) == 12) {
+					return true;
+				}
+			}
+		} catch (CoreException e) {
+			// marker went away, check again
+		}
+		return false;
 	}
 }
