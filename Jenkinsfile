@@ -15,10 +15,10 @@ spec:
     resources:
       requests:
         memory: "2.6Gi"
-        cpu: "1.3"
+        cpu: "1.1"
       limits:
         memory: "2.6Gi"
-        cpu: "1.3"
+        cpu: "1.1"
     volumeMounts:
     - name: settings-xml
       mountPath: /home/jenkins/.m2/settings.xml
