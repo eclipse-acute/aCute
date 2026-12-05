@@ -1,7 +1,6 @@
 pipeline {
 	agent {
 		kubernetes {
-			label 'acute-buildtest'
 			defaultContainer 'environment'
 			yaml """
 apiVersion: v1
